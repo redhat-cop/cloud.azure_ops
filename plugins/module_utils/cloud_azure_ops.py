@@ -5,7 +5,9 @@ holds the small amount of shared Python tooling, exercised by the unit
 tests in tests/unit/.
 """
 
-from __future__ import annotations
+from __future__ import (absolute_import, division, print_function)
+
+__metaclass__ = type
 
 import re
 
