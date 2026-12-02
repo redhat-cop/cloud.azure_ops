@@ -1,0 +1,135 @@
+---
+# Integration tests for the cloud.azure_ops collection.
+#
+# The targets under tests/integration/targets/ are marked "cloud/azure" and
+# create real Azure resources. ansible-test only runs them when a
+# tests/integration/cloud-config-azure.ini config file is present; this
+# workflow generates that file from repository secrets before invoking
+# ansible-test. The Azure cloud plugin built into ansible-test then passes the
+# credentials to the azure.azcollection modules and exposes resource_group /
+# resource_group_secondary to the test targets.
+#
+# Required repository secrets:
+#   AZURE_CLIENT_ID       - service principal client id (appId)
+#   AZURE_SECRET          - service principal client secret
+#   AZURE_TENANT          - tenant id
+#   AZURE_SUBSCRIPTION_ID - subscription id to run the tests against
+#
+# The service principal needs permission to create and delete resource groups
+# and the resources the test targets create in the subscription. The shared
+# resource groups used by the tests are created and deleted by this workflow.
+name: Integration
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - stable-*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: I (Ⓐ${{ matrix.ansible }})
+    runs-on: ubuntu-latest
+    # Skip pull requests that cannot access the Azure secrets (forks and
+    # dependabot) instead of failing them with an authentication error.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]'
+      )
+    strategy:
+      fail-fast: false
+      matrix:
+        # requires_ansible is >= 2.16; stable-2.16 is the oldest and
+        # stable-2.20 the newest ansible-core version shipped with AAP.
+        ansible:
+          - stable-2.16
+          - stable-2.20
+    env:
+      COLLECTION_PATH: ansible_collections/cloud/azure_ops
+      AZURE_LOCATION: eastus
+    steps:
+      - name: Check out the collection
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ${{ env.COLLECTION_PATH }}
+          persist-credentials: false
+
+      - name: Log in with the Azure service principal
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_SECRET: ${{ secrets.AZURE_SECRET }}
+          AZURE_TENANT: ${{ secrets.AZURE_TENANT }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$AZURE_CLIENT_ID" || -z "$AZURE_SECRET" || -z "$AZURE_TENANT" || -z "$AZURE_SUBSCRIPTION_ID" ]]; then
+            echo "::error::Missing Azure secrets. Configure AZURE_CLIENT_ID, AZURE_SECRET, AZURE_TENANT and AZURE_SUBSCRIPTION_ID as repository secrets."
+            exit 1
+          fi
+          az login --service-principal \
+            --username "$AZURE_CLIENT_ID" \
+            --password "$AZURE_SECRET" \
+            --tenant "$AZURE_TENANT" >/dev/null
+          az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+          echo "RESOURCE_GROUP=azops-${{ github.run_id }}-${{ github.run_attempt }}-rg" >> "$GITHUB_ENV"
+          echo "RESOURCE_GROUP_SECONDARY=azops-${{ github.run_id }}-${{ github.run_attempt }}-rg2" >> "$GITHUB_ENV"
+
+      - name: Create the shared resource groups
+        run: |
+          set -euo pipefail
+          az group create --name "$RESOURCE_GROUP" --location "$AZURE_LOCATION" >/dev/null
+          az group create --name "$RESOURCE_GROUP_SECONDARY" --location "$AZURE_LOCATION" >/dev/null
+
+      - name: Write the ansible-test Azure cloud config
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_SECRET: ${{ secrets.AZURE_SECRET }}
+          AZURE_TENANT: ${{ secrets.AZURE_TENANT }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cat > "${{ env.COLLECTION_PATH }}/tests/integration/cloud-config-azure.ini" <<EOF
+          [default]
+          AZURE_CLIENT_ID=${AZURE_CLIENT_ID}
+          AZURE_SECRET=${AZURE_SECRET}
+          AZURE_SUBSCRIPTION_ID=${AZURE_SUBSCRIPTION_ID}
+          AZURE_TENANT=${AZURE_TENANT}
+          RESOURCE_GROUP=${RESOURCE_GROUP}
+          RESOURCE_GROUP_SECONDARY=${RESOURCE_GROUP_SECONDARY}
+          EOF
+
+      - name: Perform integration testing
+        uses: ansible-community/ansible-test-gh-action@release/v1
+        with:
+          ansible-core-version: ${{ matrix.ansible }}
+          collection-src-directory: ${{ env.COLLECTION_PATH }}
+          testing-type: integration
+          coverage: never
+          test-deps: >-
+            azure.azcollection
+            ansible.windows
+            community.general
+            community.crypto
+
+      - name: Delete the shared resource groups
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ -n "${RESOURCE_GROUP:-}" ]]; then
+            az group delete --name "$RESOURCE_GROUP" --yes --no-wait || true
+          fi
+          if [[ -n "${RESOURCE_GROUP_SECONDARY:-}" ]]; then
+            az group delete --name "$RESOURCE_GROUP_SECONDARY" --yes --no-wait || true
+          fi

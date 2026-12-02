@@ -1,0 +1,30 @@
+---
+# Caller for the shared certification workflow maintained in
+# eco-ansible-content/collections-standards. The reusable workflow runs the
+# Automation Hub certification checks plus sanity for the ansible-core
+# versions shipped with AAP and the remaining supported non-AAP versions.
+#
+# Extra jobs in this file are fine; the shared workflow is the standard for
+# the certification checks.
+name: Certification
+
+on:
+  pull_request:
+    branches:
+      - main
+  # Nightly run catches new sanity tests and lint rules added upstream even
+  # when there are no pull requests.
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  certification:
+    uses: eco-ansible-content/collections-standards/.github/workflows/certification.yml@49c5370064753b62b01792f25473cf58b05b5d47 # v0.0.3

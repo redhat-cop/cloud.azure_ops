@@ -1,0 +1,3 @@
+---
+trivial:
+  - Migrate GitHub Actions CI to the eco-ansible-content/collections-standards shared workflows (certification, units, changelog, docs lint, SonarCloud), add an Azure integration test workflow and enable Dependabot for GitHub Actions.

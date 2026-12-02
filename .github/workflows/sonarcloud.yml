@@ -1,0 +1,33 @@
+---
+# Caller for the shared SonarCloud workflow maintained in
+# eco-ansible-content/collections-standards.
+#
+# workflow_run always uses this file from the default branch, so changes to it
+# only take effect after they are merged.
+#
+# Requires sonar-project.properties on the default branch and the
+# ANSIBLE_COLLECTIONS_ORG_SONAR_TOKEN_CICD_BOT secret in the repository (or
+# organization). The caller workflow for units.yml must stay named "Units",
+# since this workflow is triggered by its completion and consumes the coverage
+# artifact it produces.
+name: SonarCloud
+
+on:
+  # workflow_run is required to access SONAR_TOKEN for fork pull requests. The
+  # reusable workflow never executes code from the analysed commit.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows:
+      - Units
+    types:
+      - completed
+
+permissions:
+  contents: read # check out the analysed commit
+  actions: read # download artifacts from the triggering run
+  pull-requests: read # look up the pull request to decorate
+
+jobs:
+  sonarcloud:
+    uses: eco-ansible-content/collections-standards/.github/workflows/sonarcloud.yml@49c5370064753b62b01792f25473cf58b05b5d47 # v0.0.3
+    secrets:
+      SONAR_TOKEN: ${{ secrets.ANSIBLE_COLLECTIONS_ORG_SONAR_TOKEN_CICD_BOT }}

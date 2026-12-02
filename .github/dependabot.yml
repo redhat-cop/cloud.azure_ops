@@ -1,0 +1,10 @@
+---
+# Dependabot keeps the SHA-pinned shared workflows from
+# eco-ansible-content/collections-standards and the actions used by the
+# workflows current by opening pull requests when new releases are cut.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
