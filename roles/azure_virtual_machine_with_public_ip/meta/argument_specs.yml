@@ -39,7 +39,7 @@ argument_specs:
           admin_username:
             description: Administrator's login name of a server. Required for creation.
           admin_password:
-            description: Password of the administrator login. Not required when O(os=Linux) and O(ssh_pw_enabled=false).
+            description: Password of the administrator login. Not required when O(azure_virtual_machine_with_public_ip_vm.os=Linux) and O(azure_virtual_machine_with_public_ip_vm.ssh_pw_enabled=false).
           size:
             description: Valid Azure VM size. Choices vary depending on the subscription and location.
           network_interfaces:
@@ -69,7 +69,7 @@ argument_specs:
             description:
               - The image used to build the VM. For custom images, the name of the image. To narrow the search to a specific resource group, a dict with the keys name and resource_group.
               - For Marketplace images, a dict with the keys publisher, offer, sku, and version.
-              - Set O(version=latest) to get the most recent version of a given image.
+              - Set V(version=latest) to get the most recent version of a given image.
           plan:
               description:
                   - Third-party billing plan for the VM.
@@ -137,7 +137,7 @@ argument_specs:
             default: 'yes'
           ssh_public_keys:
             description:
-              - List of SSH keys when O(os=Linux).
+              - List of SSH keys when O(azure_virtual_machine_with_public_ip_vm.os=Linux).
               - Accepts a list of dicts where each dictionary contains two keys, 'path' and 'key_data'.
               - Set path to the default location of the authorized_keys files. For example, path=/home//.ssh/authorized_keys. Set key_data to the actual value of the public key.
             type: raw

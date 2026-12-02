@@ -21,7 +21,7 @@
       become: true
 
     - name: Ensure Git is installed
-      ansible.builtin.yum:
+      ansible.builtin.dnf:
         name:
           - git
         state: present

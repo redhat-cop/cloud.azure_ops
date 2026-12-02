@@ -1,6 +1,6 @@
 ---
 - name: Generate tags string
-  set_fact:
+  ansible.builtin.set_fact:
     azure_configure_archost_processed_tags:  |-
       {%- for k, v in azure_configure_archost_tags.items() %}
       {{ k | quote }}={{ v | replace(",", "\,") | quote }}{% if not loop.last %},{% endif %}

@@ -2,6 +2,7 @@ profile: shared
 
 exclude_paths:
   - tests/integration/
+  - .ansible/
 
 skip_list:
   - var-naming[no-role-prefix]  # Allow internal variables with _ prefix

@@ -4,6 +4,7 @@ tests/output
 tests/integration/inventory
 tests/integration/cloud-config-azure.ini
 cloud-azure_ops-*.tar.gz
+.ansible/
 ### dotenv ###
 .env
 
