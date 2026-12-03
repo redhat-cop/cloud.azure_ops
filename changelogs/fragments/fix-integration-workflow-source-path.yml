@@ -1,0 +1,3 @@
+---
+trivial:
+  - Fix the Integration workflow by checking the collection out into a neutral directory, since ansible-test-gh-action fails to copy collection-src-directory into the ansible_collections layout when the source path already is that final layout.
