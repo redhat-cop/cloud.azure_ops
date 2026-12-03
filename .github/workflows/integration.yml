@@ -56,13 +56,18 @@ jobs:
           - stable-2.16
           - stable-2.20
     env:
-      COLLECTION_PATH: ansible_collections/cloud/azure_ops
+      # The collection is checked out into a neutral directory: the
+      # ansible-test-gh-action copies collection-src-directory into the
+      # ansible_collections/cloud/azure_ops layout itself, and fails with
+      # "cp: cannot copy a directory into itself" when the source path
+      # already is that final layout.
+      SOURCE_PATH: source
       AZURE_LOCATION: eastus
     steps:
       - name: Check out the collection
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: ${{ env.COLLECTION_PATH }}
+          path: ${{ env.SOURCE_PATH }}
           persist-credentials: false
 
       - name: Log in with the Azure service principal
@@ -100,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          cat > "${{ env.COLLECTION_PATH }}/tests/integration/cloud-config-azure.ini" <<EOF
+          cat > "${{ env.SOURCE_PATH }}/tests/integration/cloud-config-azure.ini" <<EOF
           [default]
           AZURE_CLIENT_ID=${AZURE_CLIENT_ID}
           AZURE_SECRET=${AZURE_SECRET}
@@ -114,7 +119,7 @@ jobs:
         uses: ansible-community/ansible-test-gh-action@release/v1
         with:
           ansible-core-version: ${{ matrix.ansible }}
-          collection-src-directory: ${{ env.COLLECTION_PATH }}
+          collection-src-directory: ${{ env.SOURCE_PATH }}
           testing-type: integration
           coverage: never
           test-deps: >-
