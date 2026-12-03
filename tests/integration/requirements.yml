@@ -1,4 +1,9 @@
 ---
+# Install azure.azcollection as a sibling collection (the default with this
+# path layout). ansible-galaxy does not install a collection's Python
+# dependencies; tests/integration/requirements.txt is the matching SDK
+# baseline and can be refreshed from the installed collection with:
+#   cat ../../../../azure/azcollection/requirements.txt > tests/integration/requirements.txt
 collections:
   - community.crypto
   - azure.azcollection

@@ -1,0 +1,3 @@
+---
+trivial:
+  - Keep the Integration workflow's Azure SDK requirements in sync with the latest azure.azcollection by regenerating tests/integration/requirements.txt from the collection at CI time, instead of a vendored copy pinned to an older release.

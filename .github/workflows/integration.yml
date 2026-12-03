@@ -122,11 +122,21 @@ jobs:
           collection-src-directory: ${{ env.SOURCE_PATH }}
           testing-type: integration
           coverage: never
+          # test-deps installs the latest azure.azcollection (and the other
+          # collection dependencies) as siblings of the collection under
+          # test. ansible-galaxy does not install a collection's Python
+          # dependencies, so pre-test-cmd regenerates
+          # tests/integration/requirements.txt from the requirements.txt
+          # shipped inside the installed azure.azcollection, keeping the
+          # SDK requirements in sync with the collection version in use.
           test-deps: >-
             azure.azcollection
             ansible.windows
             community.general
             community.crypto
+          pre-test-cmd: >-
+            cat ../../azure/azcollection/requirements.txt
+            > tests/integration/requirements.txt
 
       - name: Delete the shared resource groups
         if: always()
