@@ -1,7 +1,17 @@
-name: changelog
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+---
+# Caller for the shared changelog workflow maintained in
+# eco-ansible-content/collections-standards. The reusable workflow wraps the
+# ansible-network changelog workflow and requires a changelog fragment in
+# changelogs/fragments/ for pull requests that change collection content.
+#
+# Pull requests that change existing plugins, modules, roles, playbooks or
+# meta/runtime.yml must add a fragment to changelogs/fragments/. To bypass the
+# check (for example for CI-only or test-only changes), add the
+# skip-changelog label to the pull request. The label must exist in the
+# repository.
+#
+# labeled/unlabeled re-run the check when the skip-changelog label changes.
+name: Changelog
 
 on:
   pull_request:
@@ -14,9 +24,14 @@ on:
     branches:
       - main
       - stable-*
-    tags:
-      - '*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  test:
-    uses: ansible-network/github_actions/.github/workflows/changelog.yml@main
+  changelog:
+    uses: eco-ansible-content/collections-standards/.github/workflows/changelog.yml@49c5370064753b62b01792f25473cf58b05b5d47 # v0.0.3

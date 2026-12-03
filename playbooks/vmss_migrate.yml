@@ -7,17 +7,17 @@
     - vars/vmss_migrate_vars.yml
 
   tasks:
-    - name: Pre-flight check
+    - name: Validate the source resource group is defined
       ansible.builtin.fail:
         msg: Source Azure Resource group must be defined as source_resource_group
       when: source_resource_group is not defined
 
-    - name: Pre-flight check
+    - name: Validate the destination resource group is defined
       ansible.builtin.fail:
         msg: Destination Azure Resource group must be defined as destination_resource_group
       when: destination_resource_group is not defined
 
-    - name: Pre-flight check
+    - name: Validate the source and destination resource groups differ
       ansible.builtin.fail:
         msg: Source and Destination Azure resource group can not be same
       when: source_resource_group == destination_resource_group
@@ -28,7 +28,7 @@
         name: "{{ azure_vm_name }}ss"
       register: src_vm_info
 
-    - name: Pre-flight check
+    - name: Validate web app resources were found in the source resource group
       ansible.builtin.fail:
         msg: Couldn't find web app resources in source_resource_group
       when: src_vm_info.vmss | length == 0
@@ -94,7 +94,7 @@
       become: true
 
     - name: Ensure python3 is installed
-      ansible.builtin.yum:
+      ansible.builtin.dnf:
         name:
           - python3
           - python3-virtualenv

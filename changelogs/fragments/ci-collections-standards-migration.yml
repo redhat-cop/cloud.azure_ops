@@ -1,0 +1,7 @@
+---
+bugfixes:
+  - Fix semantic markup references in the azure_manage_network_interface and azure_virtual_machine_with_public_ip role argument_specs so option links resolve to existing options.
+  - Use FQCN for set_fact in the azure_configure_archost role, use ansible.builtin.dnf instead of the deprecated yum alias in the deploy-app, vmss_migrate and webapp playbooks, and give the vmss_migrate pre-flight tasks unique names to satisfy the production ansible-lint profile.
+trivial:
+  - Migrate GitHub Actions CI to the eco-ansible-content/collections-standards shared workflows (certification, units, changelog, docs lint, SonarCloud), add an Azure integration test workflow and enable Dependabot for GitHub Actions.
+  - Add a plugins/module_utils helper with unit tests so the shared units workflow produces a coverage report.
