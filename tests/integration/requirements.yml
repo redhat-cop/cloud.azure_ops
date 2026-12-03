@@ -5,4 +5,5 @@
 # are vendored there and verified against the pinned collection in CI.
 collections:
   - community.crypto
-  - azure.azcollection:3.21.0
+  - name: azure.azcollection
+    version: "3.21.0"
