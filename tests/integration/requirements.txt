@@ -6,10 +6,12 @@
 # the version pinned for CI in .github/workflows/integration.yml (matching
 # the dependency range declared in galaxy.yml).
 #
-# The Integration workflow regenerates it from the installed collection
-# before ansible-test runs (see pre-test-cmd), so CI always stays in sync
-# with the pinned version. After bumping the pin, refresh this baseline:
+# CI verifies that this file matches the requirements.txt of the pinned
+# azure.azcollection and fails the build on drift, so a version bump must
+# update the galaxy.yml range, the CI pin and this file together. Refresh it
+# with:
 #   cat ../../../../azure/azcollection/requirements.txt > tests/integration/requirements.txt
+# (keeping this header comment)
 aiohttp>=3.13.0
 azure-appconfiguration==1.8.0
 azure-cli-core==2.75.0

@@ -2,7 +2,7 @@
 # Keep azure.azcollection in sync with tests/integration/requirements.txt and
 # the dependency range in galaxy.yml: ansible-galaxy does not install a
 # collection's Python dependencies, so the SDK requirements for this version
-# are vendored there and regenerated in CI from the installed collection.
+# are vendored there and verified against the pinned collection in CI.
 collections:
   - community.crypto
   - azure.azcollection:3.21.0
