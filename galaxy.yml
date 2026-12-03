@@ -16,7 +16,12 @@ tags:
   - azure
   - infrastructure
 dependencies:
-  azure.azcollection: ">=3.20.0"
+  # Upper bound follows the convention used by the other cloud.* validated
+  # content collections (for example cloud.aws_ops): exclude the next major
+  # release of azure.azcollection until this collection is validated against
+  # it. azure.azcollection 4.0 removes options used by the
+  # azure_virtual_machine_with_public_ip role (unmanaged disk data disks).
+  azure.azcollection: ">=3.20.0,<4.0.0-dev0"
   ansible.windows: ">=3.2.0"
   community.general: ">=11.2.1"
 build_ignore:

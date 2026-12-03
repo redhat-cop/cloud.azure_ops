@@ -122,15 +122,18 @@ jobs:
           collection-src-directory: ${{ env.SOURCE_PATH }}
           testing-type: integration
           coverage: never
-          # test-deps installs the latest azure.azcollection (and the other
-          # collection dependencies) as siblings of the collection under
-          # test. ansible-galaxy does not install a collection's Python
+          # test-deps installs azure.azcollection pinned to the newest release
+          # within the dependency range declared in galaxy.yml, together with
+          # the other collection dependencies, as siblings of the collection
+          # under test. ansible-galaxy does not install a collection's Python
           # dependencies, so pre-test-cmd regenerates
           # tests/integration/requirements.txt from the requirements.txt
-          # shipped inside the installed azure.azcollection, keeping the
-          # SDK requirements in sync with the collection version in use.
+          # shipped inside the installed azure.azcollection, keeping the SDK
+          # requirements in sync with the pinned version. Bump the pin, the
+          # galaxy.yml range and the committed requirements baseline
+          # together, as one validated change.
           test-deps: >-
-            azure.azcollection
+            azure.azcollection:3.21.0
             ansible.windows
             community.general
             community.crypto

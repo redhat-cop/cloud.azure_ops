@@ -1,3 +1,5 @@
 ---
+bugfixes:
+  - Constrain the azure.azcollection dependency to the validated 3.x series (">=3.20.0,<4.0.0-dev0" in galaxy.yml) and pin CI to azure.azcollection 3.21.0, matching the bounded-range convention used by the other cloud.* validated content collections. azure.azcollection 4.0 removes options used by the azure_virtual_machine_with_public_ip role (unmanaged disk data disks) and requires a different Azure SDK set, so the collection stays on 3.x until it is validated against 4.x.
 trivial:
-  - Keep the Integration workflow's Azure SDK requirements in sync with the latest azure.azcollection by regenerating tests/integration/requirements.txt from the collection at CI time, instead of a vendored copy pinned to an older release.
+  - Regenerate the integration test Azure SDK requirements in CI from the requirements.txt shipped inside the pinned azure.azcollection (ansible-galaxy does not install a collection's Python dependencies), instead of relying on a vendored copy that had drifted from the installed collection version.
