@@ -14,6 +14,9 @@
           name: "{{ resource_prefix }}-avs"
           platform_fault_domain_count: 2
           platform_update_domain_count: 5
+          # Aligned is required for VMs with managed disks; the module
+          # default (Classic) only supports unmanaged disks.
+          sku: Aligned
         azure_virtual_machine_with_public_ip_vm:
           name: "{{ azure_virtual_machine_with_public_ip_vm_name }}"
           admin_username: "{{ azure_virtual_machine_with_public_ip_vm_username }}"
@@ -112,6 +115,7 @@
         name: "{{ availability_set_name }}"
         platform_update_domain_count: 5
         platform_fault_domain_count: 2
+        sku: Aligned
 
     - name: Set vars for the test
       ansible.builtin.set_fact:

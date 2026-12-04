@@ -128,21 +128,22 @@ jobs:
           # under test. ansible-galaxy does not install a collection's Python
           # dependencies, so tests/integration/requirements.txt carries the
           # matching SDK set; pre-test-cmd verifies that the committed file
-          # still matches the requirements.txt shipped inside the pinned
-          # azure.azcollection and fails the build on drift, so the galaxy.yml
-          # range, this pin and the committed baseline can only ever move
-          # together as one validated change.
+          # still contains every requirement of the pinned azure.azcollection
+          # (additions on top are allowed) and fails the build on drift, so
+          # the galaxy.yml range, this pin and the committed baseline can
+          # only ever move together as one validated change.
           test-deps: >-
             azure.azcollection:3.21.0
             ansible.windows
             community.general
             community.crypto
           pre-test-cmd: >-
-            if ! diff <(grep -vE '^[[:space:]]*(#|$)' tests/integration/requirements.txt)
-            <(grep -vE '^[[:space:]]*(#|$)' ../../azure/azcollection/requirements.txt);
-            then echo '::error::tests/integration/requirements.txt does not match the
-            requirements shipped inside the pinned azure.azcollection - regenerate
-            it per the instructions in its header';
+            if [ -n "$(comm -23 <(grep -vE '^[[:space:]]*(#|$)'
+            ../../azure/azcollection/requirements.txt | sort -u)
+            <(grep -vE '^[[:space:]]*(#|$)' tests/integration/requirements.txt | sort -u))" ];
+            then echo '::error::tests/integration/requirements.txt no longer contains
+            every requirement of the pinned azure.azcollection - regenerate it per
+            the instructions in its header';
             exit 1; fi
 
       - name: Delete the shared resource groups

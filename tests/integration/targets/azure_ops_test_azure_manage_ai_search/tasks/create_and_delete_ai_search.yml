@@ -23,11 +23,10 @@
     - name: Assert that AI Search service was created as expected
       ansible.builtin.assert:
         that:
-          - _ai_search.search | length == 1
-          - _ai_search.search[0].name == azure_manage_ai_search_name
-          - _ai_search.search[0].sku == azure_manage_ai_search_sku
-          - _ai_search.search[0].replica_count == azure_manage_ai_search_replica_count
-          - _ai_search.search[0].partition_count == azure_manage_ai_search_partition_count
+          - _ai_search.search.name == azure_manage_ai_search_name
+          - _ai_search.search.sku == azure_manage_ai_search_sku
+          - _ai_search.search.replica_count == azure_manage_ai_search_replica_count
+          - _ai_search.search.partition_count == azure_manage_ai_search_partition_count
 
     # Test: Create AI Search service again (idempotency)
     - name: Create AI Search service again (idempotency check)
@@ -46,8 +45,7 @@
     - name: Assert that AI Search service still exists after idempotent create
       ansible.builtin.assert:
         that:
-          - _ai_search_idem.search | length == 1
-          - _ai_search_idem.search[0].name == azure_manage_ai_search_name
+          - _ai_search_idem.search.name == azure_manage_ai_search_name
 
     # Test: Delete AI Search service
     - name: Delete AI Search service
@@ -63,6 +61,6 @@
         resource_group: "{{ test_resource_group }}"
         name: "{{ azure_manage_ai_search_name }}"
       register: _ai_search
-      until: _ai_search.search | length == 0
+      until: not _ai_search.search
       retries: 10
       delay: 10
