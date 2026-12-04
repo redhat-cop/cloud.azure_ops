@@ -4,8 +4,13 @@
     # ── Setup: Generate random values once ──────────────────────────────
     - name: Set test resource names with random suffixes
       ansible.builtin.set_fact:
-        test_random_suffix: "{{ 999999 | random(seed=inventory_hostname) }}"
-        test_rg_random: "{{ 999999999999999999999 | random(seed=inventory_hostname) }}"
+        # Unseeded on purpose: set_fact evaluates once per play run, so the
+        # names stay stable within an attempt but differ between runs and
+        # ansible-test retries. Seeding (for example with inventory_hostname)
+        # made them constant, which collided with the soft-deleted key vault
+        # names retained by Azure from previous runs.
+        test_random_suffix: "{{ 999999 | random }}"
+        test_rg_random: "{{ 999999999999999999999 | random }}"
       run_once: true
 
     - name: Set test infrastructure variables
