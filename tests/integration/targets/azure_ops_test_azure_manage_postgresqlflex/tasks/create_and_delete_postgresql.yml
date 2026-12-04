@@ -85,9 +85,12 @@
         resource_group: "{{ test_resource_group }}"
         name: "{{ azure_manage_postgresqlflex_name }}"
       register: _postgresql
+      # The info module keeps erroring ("Unknown error") while the server is
+      # in a deleting state and only returns empty once deletion completes,
+      # which takes several minutes.
       until: _postgresql.servers | length == 0
-      retries: 10
-      delay: 5
+      retries: 30
+      delay: 10
 
     # Verify that PostgreSQL Firewall rules were deleted
     - name: Ensure PostgreSQL Firewall rules were deleted
@@ -97,8 +100,8 @@
         name: "{{ azure_manage_postgresqlflex_firewall_rules[0].name }}"
       register: _postgresqlflex_firewall_rule
       until: _postgresqlflex_firewall_rule.firewall_rules | length == 0
-      retries: 10
-      delay: 5
+      retries: 30
+      delay: 10
 
     # Verify that PostgreSQL database instance was deleted
     - name: Ensure PostgreSQL database instance was deleted
@@ -108,8 +111,8 @@
         name: "{{ azure_manage_postgresqlflex_database_instances[0].name }}"
       register: _postgresqlflex_database
       until: _postgresqlflex_database.databases | length == 0
-      retries: 10
-      delay: 5
+      retries: 30
+      delay: 10
 
     # Verify that Resource Group was deleted, if requiered
     - name: Ensure Resource Group was deleted - {{ test_resource_group }}

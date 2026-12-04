@@ -69,6 +69,11 @@
           vars:
             azure_manage_networking_stack_operation: create
             azure_manage_networking_stack_resource_group: "{{ azure_virtual_machine_with_public_ip_resource_group }}"
+            # Pass the region explicitly: the networking role derives it from
+            # the resource group when the variable is unset, which fails when
+            # the resource group was just created and is not visible to ARM
+            # queries yet.
+            azure_manage_networking_stack_region: "{{ azure_virtual_machine_with_public_ip_region }}"
             azure_manage_networking_stack_virtual_network: "{{ azure_virtual_machine_with_public_ip_vm_name }}"
             azure_manage_networking_stack_subnet: "{{ azure_virtual_machine_with_public_ip_vm_name }}"
             azure_manage_networking_stack_vnet_address_prefixes_cidr: "{{ azure_virtual_machine_with_public_ip_vm.vnet_address_prefixes_cidr }}"

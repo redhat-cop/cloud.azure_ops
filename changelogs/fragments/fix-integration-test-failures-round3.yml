@@ -1,0 +1,5 @@
+---
+bugfixes:
+  - Skip the blob container creation in the azure_manage_storage_account role when the container name is passed as omit - ansible-core strips the omit placeholder from nested data by removing the key, which left the ARM subresource without a name and produced a permanently failing HttpResourceNotFound request.
+  - Pass the region explicitly from the azure_virtual_machine_with_public_ip role to the networking stack role, which otherwise derives it from a resource group query that can race with the group's creation.
+  - Use unique resource names in the integration tests - the snapshot test now uses its own resource group instead of one shared with other targets that delete it, the virtual machine test derives its shared-resource-group names from the resource prefix to avoid colliding with the concurrently running matrix job, the self-service ML platform test derives team names from the per-run random suffix so the globally unique storage account names no longer collide, and the PostgreSQL flexible server deletion checks now wait long enough for the deleting state to clear.
