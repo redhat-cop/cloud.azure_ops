@@ -6,14 +6,14 @@ GitHub Actions are used to run the Continuous Integration for the redhat-cop/clo
 
 Most checks are callers for the reusable workflows maintained in [eco-ansible-content/collections-standards](https://github.com/eco-ansible-content/collections-standards). The shared workflow pins are kept current by Dependabot.
 
+This collection ships only roles and playbooks (no Python plugins), so the units and SonarCloud workflows from collections-standards are not used.
+
 | Workflow | Description |
 | ------ |-------|
 | Certification | Automation Hub certification checks and ansible-test sanity across the supported ansible-core versions |
-| Units | `ansible-test units` across the ansible-core/Python matrix defined in collections-standards; uploads the coverage artifact consumed by SonarCloud |
 | Integration | `ansible-test integration` against real Azure resources (see below) |
 | Changelog | Checks for the presence of changelog fragments in pull requests |
 | Docs lint | `antsibull-docs lint-collection-docs` with plugin docs and link checks |
-| SonarCloud | SonarCloud analysis of the Units coverage report |
 | Linters | ansible-lint and tox linters |
 | Sanity | ansible-test sanity |
 | Galaxy importer | galaxy-importer checks on the built collection |
