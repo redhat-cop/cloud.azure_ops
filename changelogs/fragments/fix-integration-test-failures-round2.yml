@@ -1,0 +1,5 @@
+---
+bugfixes:
+  - Retry the blob container creation in the azure_manage_storage_account role - the blob service ARM endpoint is not addressable immediately after the storage account create returns (HttpResourceNotFound).
+  - Retry the ML workspace creation in the multi_env_ml_deployment and self_service_ml_platform roles - Azure throttles concurrent workspace deployments with TooManyRequests ("Retry again after 60 seconds").
+  - Make the self_service_ml_platform integration test resource names actually unique by removing the random seed - the seeded names were identical in every run, colliding with the key vault name Azure retains in soft-delete state for 90 days after deletion.

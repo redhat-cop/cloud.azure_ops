@@ -60,6 +60,12 @@
       environment: "production"
       provisioned_date: "{{ lookup('pipe', 'date -u +%Y-%m-%dT%H:%M:%SZ') }}"
   register: _workspace_result
+  # Workspace creation is a large ARM deployment that Azure throttles with
+  # TooManyRequests ("Retry again after 60 seconds") when several are created
+  # concurrently in one subscription; retry through the throttle window.
+  until: _workspace_result is succeeded
+  retries: 5
+  delay: 70
 
 - name: Get workspace managed identity
   ansible.builtin.set_fact:

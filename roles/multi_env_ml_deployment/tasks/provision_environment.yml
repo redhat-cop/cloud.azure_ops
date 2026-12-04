@@ -33,6 +33,13 @@
     container_registry: "{{ _menv_arm_prefix }}/Microsoft.ContainerRegistry/registries/{{ azure_ml_menv_acr_name }}"
     public_network_access: "{{ _env_cfg.public_network_access }}"
     tags: "{{ azure_ml_menv_tags }}"
+  register: azure_ml_menv_workspace_result
+  # Workspace creation is a large ARM deployment that Azure throttles with
+  # TooManyRequests ("Retry again after 60 seconds") when several are created
+  # concurrently in one subscription; retry through the throttle window.
+  until: azure_ml_menv_workspace_result is succeeded
+  retries: 5
+  delay: 70
 
 - name: Create compute cluster in environment {{ azure_ml_menv_environment }}
   azure.azcollection.azure_rm_ml_compute:
