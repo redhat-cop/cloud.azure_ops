@@ -2,16 +2,17 @@
 #
 # ansible-galaxy does not install a collection's Python dependencies, so the
 # Azure SDK requirements must be provided to ansible-test separately. This
-# file is the requirements.txt that ships inside azure.azcollection v3.21.0,
-# the version pinned for CI in .github/workflows/integration.yml (matching
-# the dependency range declared in galaxy.yml).
+# file is based on the requirements.txt that ships inside azure.azcollection
+# v3.21.0, the version pinned for CI in .github/workflows/integration.yml
+# (matching the dependency range declared in galaxy.yml).
 #
-# CI verifies that this file matches the requirements.txt of the pinned
+# CI verifies that this file contains every requirement of the pinned
 # azure.azcollection and fails the build on drift, so a version bump must
-# update the galaxy.yml range, the CI pin and this file together. Refresh it
+# update the galaxy.yml range, the CI pin and this file together. Documented
+# additions on top of the collection's set are allowed; refresh the base
 # with:
 #   cat ../../../../azure/azcollection/requirements.txt > tests/integration/requirements.txt
-# (keeping this header comment)
+# (keeping this header and the additions below)
 aiohttp>=3.13.0
 azure-appconfiguration==1.8.0
 azure-cli-core==2.75.0
@@ -82,3 +83,8 @@ packaging>=25.0
 pandas>=2.3.3
 requests>=2.32.5
 xmltodict>=1.0.2
+# Addition not present in azure.azcollection 3.21.0's requirements.txt:
+# azure-ai-ml 1.31.0 imports six at runtime without declaring it, which
+# breaks the azure_rm_ml_* modules (they fail with "name 'MLClient' is not
+# defined"). azure.azcollection added six to its requirements.txt in 4.x.
+six

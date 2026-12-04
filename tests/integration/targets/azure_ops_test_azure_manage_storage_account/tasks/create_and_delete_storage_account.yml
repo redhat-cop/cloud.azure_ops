@@ -32,7 +32,10 @@
     - name: Gather blob container info
       azure.azcollection.azure_rm_resource_info:
         resource_group: "{{ test_resource_group }}"
-        provider: Microsoft.Storage
+        # NOTE: azure.azcollection 3.21.0 doubles a "Microsoft."-prefixed
+        # provider (its namespace check tests for a leading dot), so pass the
+        # provider without the prefix.
+        provider: Storage
         resource_type: storageAccounts
         resource_name: "{{ azure_manage_storage_account_name }}"
         subresource:
@@ -75,6 +78,7 @@
         resource_group: "{{ test_resource_group }}"
         name: "{{ azure_manage_storage_account_name }}"
         state: absent
+        force_delete_nonempty: true
 
     - name: Create storage account without blob container
       ansible.builtin.include_role:
