@@ -1,0 +1,3 @@
+---
+trivial:
+  - Remove the units and SonarCloud workflows, the placeholder unit test and the module_utils helper that existed only to produce unit test coverage; the collection ships only roles and playbooks and has no Python code to cover.
