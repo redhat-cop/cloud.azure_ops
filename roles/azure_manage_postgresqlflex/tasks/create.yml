@@ -56,6 +56,13 @@
     point_in_time_utc: "{{ azure_manage_postgresqlflex_manage_restore_point_in_time | default(omit) }}"
     availability_zone: "{{ azure_manage_postgresqlflex_availability_zone | default(omit) }}"
     tags: "{{ azure_manage_postgresqlflex_tags | default(omit) }}"
+  register: azure_manage_postgresqlflex_server_result
+  # Azure intermittently returns InternalServerError ("An unexpected error
+  # occured while processing the request") for flexible server creates;
+  # retry through the transient window.
+  until: azure_manage_postgresqlflex_server_result is succeeded
+  retries: 5
+  delay: 30
 
 - name: Update PostgreSQL Flex Server Firewall rules
   azure.azcollection.azure_rm_postgresqlflexiblefirewallrule:
