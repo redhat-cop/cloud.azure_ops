@@ -7,12 +7,13 @@ azure_ml_platform_admin_email: "admin@example.com"
 # Team 1
 # The team names include the per-run random suffix set in the test tasks:
 # the storage account names derived from them are globally unique, and fixed
-# names collided between the two concurrently running matrix jobs.
-azure_ml_team_name_1: "team-test-alpha-{{ test_random_suffix }}"
+# names collided between the two concurrently running matrix jobs. Keep the
+# base short - the role validates team names as 3-20 characters.
+azure_ml_team_name_1: "team-alpha-{{ test_random_suffix }}"
 azure_ml_team_contact_email_1: "team-alpha@example.com"
 azure_ml_team_budget_limit_1: 2500
 
 # Team 2
-azure_ml_team_name_2: "team-test-beta-{{ test_random_suffix }}"
+azure_ml_team_name_2: "team-beta-{{ test_random_suffix }}"
 azure_ml_team_contact_email_2: "team-beta@example.com"
 azure_ml_team_budget_limit_2: 5000

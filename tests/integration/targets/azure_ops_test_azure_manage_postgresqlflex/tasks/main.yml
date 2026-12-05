@@ -59,3 +59,11 @@
         name: "{{ new_resource_group }}"
         force_delete_nonempty: true
         state: absent
+      register: _postgresqlflex_cleanup_rg
+      # A failed server create can leave the resource group in a
+      # ResourceGroupDeletionBlocked state until Azure resolves the
+      # half-created resource; retry through it so the group is not left
+      # behind for later targets.
+      until: _postgresqlflex_cleanup_rg is succeeded
+      retries: 10
+      delay: 30

@@ -1,0 +1,5 @@
+---
+bugfixes:
+  - Shorten the self_service_ml_platform integration test team names so they stay within the role's 20-character validation after the random suffix was added in the previous release.
+  - Retry the PostgreSQL flexible server creation and the resource group cleanup in its integration test - Azure intermittently returns InternalServerError for the server create, and a failed create can leave the resource group in a ResourceGroupDeletionBlocked state that previously leaked the group into later test targets.
+  - Retry the shared infrastructure creations (key vault, application insights, container registry) in the multi_env_ml_deployment and self_service_ml_platform roles - Azure intermittently returns InternalServerError for these creates, which previously aborted the provisioning mid-way and cascaded into audit-write failures during teardown.
