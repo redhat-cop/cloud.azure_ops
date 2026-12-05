@@ -28,6 +28,12 @@
     sku:
       name: standard
       family: A
+  register: azure_ml_menv_keyvault_result
+  # Azure intermittently returns InternalServerError for these creates;
+  # retry through the transient window.
+  until: azure_ml_menv_keyvault_result is succeeded
+  retries: 5
+  delay: 30
 
 - name: Create shared Application Insights
   azure.azcollection.azure_rm_resource:
@@ -43,6 +49,10 @@
       tags: "{{ azure_ml_menv_tags }}"
       properties:
         Application_Type: web
+  register: azure_ml_menv_appinsights_result
+  until: azure_ml_menv_appinsights_result is succeeded
+  retries: 5
+  delay: 30
 
 - name: Create shared Container Registry
   azure.azcollection.azure_rm_containerregistry:

@@ -40,6 +40,12 @@
       cost_center: "{{ azure_ml_platform_cost_center }}"
       environment: "{{ azure_ml_platform_environment }}"
       managed_by: "ansible"
+  register: azure_ml_platform_keyvault_result
+  # Azure intermittently returns InternalServerError for these creates;
+  # retry through the transient window.
+  until: azure_ml_platform_keyvault_result is succeeded
+  retries: 5
+  delay: 30
 
 # ── Phase 4: Application Insights ───────────────────────────────
 - name: Create Application Insights
@@ -60,6 +66,10 @@
         cost_center: "{{ azure_ml_platform_cost_center }}"
         environment: "{{ azure_ml_platform_environment }}"
         managed_by: "ansible"
+  register: azure_ml_platform_appinsights_result
+  until: azure_ml_platform_appinsights_result is succeeded
+  retries: 5
+  delay: 30
 
 # ── Phase 5: Container Registry ─────────────────────────────────
 - name: Create Container Registry
@@ -74,6 +84,10 @@
       cost_center: "{{ azure_ml_platform_cost_center }}"
       environment: "{{ azure_ml_platform_environment }}"
       managed_by: "ansible"
+  register: azure_ml_platform_acr_result
+  until: azure_ml_platform_acr_result is succeeded
+  retries: 5
+  delay: 30
 
 # ── Output ──────────────────────────────────────────────────────
 - name: Display shared infrastructure details
