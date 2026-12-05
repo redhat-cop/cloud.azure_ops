@@ -35,4 +35,7 @@
   # container creation, and ansible-core strips the omit placeholder from
   # nested data by removing the key, which would otherwise leave the
   # subresource without a name and produce a malformed ARM URL.
+  # The comparison is reliable: in ansible-core <= 2.18 the omit token is
+  # generated once per VariableManager (per playbook run), and in 2.19+
+  # omit is a singleton object.
   when: azure_manage_storage_account_container_name is defined and azure_manage_storage_account_container_name != omit
