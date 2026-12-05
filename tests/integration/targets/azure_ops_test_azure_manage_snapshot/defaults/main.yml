@@ -19,4 +19,9 @@ after_snapshot_file: "/home/{{ vm_username }}/after_snapshot"
 ssh_public_key_path_default: "~/.ssh/id_rsa.pub"
 ssh_private_key_path_default: "~/.ssh/id_rsa"
 ssh_port_default: 22
-resource_group_name: "{{ resource_prefix }}-{{ resource_group }}"
+# Use a resource group name that no other integration target creates or
+# deletes: several targets share the "{{ resource_prefix }}-{{ resource_group }}"
+# name and delete it in their teardown, and a pending deletion of that group
+# made this test observe a resource group that existed during the VM role's
+# pre-flight and vanished before the networking stack was created.
+resource_group_name: "{{ resource_prefix }}-snapshot-rg"

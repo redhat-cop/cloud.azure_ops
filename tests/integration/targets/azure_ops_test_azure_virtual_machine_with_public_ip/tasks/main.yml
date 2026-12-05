@@ -69,12 +69,15 @@
 - name: Test azure_virtual_machine_with_public_ip role with pre-created NIC and availability set in existent resource group
   block:
     - name: Set vars for resource creation
+      # Derive the names from resource_prefix: they live in the shared
+      # resource group that both matrix jobs use, and fixed names collide
+      # with the concurrently running job (NicInUse on the shared NIC).
       ansible.builtin.set_fact:
-        vnet_name: 'vnet-vm'
-        subnet_name: 'subnet-vm'
-        nic_name: 'NIC-vm'
-        availability_set_name: 'availability-set-vm'
-        public_ip_name: 'public-ip-vm'
+        vnet_name: "{{ resource_prefix }}-vnet-vm"
+        subnet_name: "{{ resource_prefix }}-subnet-vm"
+        nic_name: "{{ resource_prefix }}-NIC-vm"
+        availability_set_name: "{{ resource_prefix }}-availability-set-vm"
+        public_ip_name: "{{ resource_prefix }}-public-ip-vm"
 
     - name: Create Networking stack
       ansible.builtin.include_role:

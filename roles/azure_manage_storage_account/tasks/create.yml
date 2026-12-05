@@ -31,11 +31,11 @@
       properties:
         publicAccess: None
     idempotency: true
-  register: azure_manage_storage_account_container_result
-  # The blob service ARM endpoint is not addressable immediately after the
-  # storage account create returns (HttpResourceNotFound); retry until the
-  # propagation completes.
-  until: azure_manage_storage_account_container_result is succeeded
-  retries: 10
-  delay: 15
-  when: azure_manage_storage_account_container_name is defined
+  # Compare against omit as well: callers pass "{{ omit }}" to skip the
+  # container creation, and ansible-core strips the omit placeholder from
+  # nested data by removing the key, which would otherwise leave the
+  # subresource without a name and produce a malformed ARM URL.
+  # The comparison is reliable: in ansible-core <= 2.18 the omit token is
+  # generated once per VariableManager (per playbook run), and in 2.19+
+  # omit is a singleton object.
+  when: azure_manage_storage_account_container_name is defined and azure_manage_storage_account_container_name != omit
